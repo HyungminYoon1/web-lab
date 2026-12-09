@@ -13,17 +13,17 @@ const catalog = [
   {
     id: "internet-security-study", number: "21", name: "인터넷보안 학습실", subtitle: "원리·예제·사건 분석·복습", category: "learning", categoryLabel: "인터넷보안 학습",
     description: "보안의 원리를 이해하고 예제와 문제로 중간·기말 범위를 익힙니다.",
-    purpose: "공식 기술 근거로 개념 이해·풀이 예제·문제 적용을 이어갑니다. 로그인 없이 저장하거나 기존 이메일·비밀번호의 WEB LAB 계정으로 동기화하세요. 정보처리기사와 계정은 공유하고 기록·초기화는 앱별로 분리합니다. 기존 기록은 확인 후 계정에 가져옵니다.",
-    features: ["144개 개념 · 631문항 · 중간 1–7주·기말 9–14주", "6개 학습 경로 · 보기별 해설·확신도와 간격 복습", "60분 모의고사 · 가상 사건 분석·선택적 계정 동기화·파일 백업"],
+    purpose: "공식 기술 근거로 개념 이해·풀이 예제·문제 적용을 이어갑니다. 진도는 로그인 없이 이 브라우저에 저장되며, WEB LAB 계정을 연결하면 다른 기기에서도 이어갈 수 있습니다. 정보처리기사와 계정은 공유하고 기록·초기화는 앱별로 분리합니다. 기존 기록은 확인 후 계정에 가져옵니다.",
+    features: ["144개 개념 · 631문항 · 중간 1–7주·기말 9–14주", "6개 학습 경로 · 기말 핵심 복습(O/X·주관식) · 보기별 해설", "60분 모의고사 · 가상 사건 분석·선택적 계정 동기화·파일 백업"],
     build: "로그인 없이 이 브라우저에 기록을 저장하며, WEB LAB 공통 계정으로 Neon 진도 동기화를 선택할 수 있습니다. 정보처리기사와 같은 계정을 사용하고 기록·초기화는 앱별로 분리됩니다. 기존 브라우저 기록은 확인 후 계정에 가져옵니다.",
     tags: ["인터넷보안 / 중간·기말", "원리 / 사건 분석", "문제 / 복습"], difficulty: "기초~응용", entry: "intro", duration: "10~60분"
   },
   {
     id: "engineer-practice", number: "20", name: "정보처리기사 실기 학습실", subtitle: "개념·답안 작성·복습", category: "learning", categoryLabel: "국가자격 학습",
     description: "학습 길잡이에서 시작해 C·Java·Python·SQL과 개발 이론을 익힙니다.",
-    purpose: "2026 출제기준의 개념·실행 과정·오답 복습을 연결하세요. 로그인 없이 이용하거나 기존 인터넷보안 계정인 WEB LAB 계정으로 동기화합니다. 기록·초기화는 앱별로 분리하며 기존 기록은 확인 후 계정에 가져옵니다. 모의 점수는 공식 합격 가능성을 뜻하지 않습니다.",
+    purpose: "2026 출제기준의 개념·실행 과정·오답 복습을 연결하세요. 로그인 없이 시작하고, 여러 기기에서 이어 풀려면 WEB LAB 계정을 연결하세요. 기록·초기화는 앱별로 분리하며 기존 기록은 확인 후 계정에 가져옵니다. 모의 점수는 공식 합격 가능성을 뜻하지 않습니다.",
     features: ["134개 개념 · 응용 70유형·개념 단답, 조건 변형 포함 583문항", "6개 학습 길잡이·24단계 · 예제에서 다른 조건의 문제로 연결", "20문항 진단·150분 모의시험 · 선택적 계정 동기화·백업·인쇄"],
-    build: "로그인 없이 브라우저에 저장하거나 기존 인터넷보안 계정인 WEB LAB 계정으로 동기화합니다. 기록·초기화는 앱별로 분리되며, 기존 기록은 확인 후 계정에 가져옵니다. 코드·SQL 정답은 실제 실행으로 검증합니다.",
+    build: "진도는 브라우저에 저장되며 WEB LAB 계정을 연결하면 기기 간에 동기화합니다. 인터넷보안 학습실에서 쓰던 계정도 그대로 사용할 수 있습니다. 기록·초기화는 앱별로 분리되며, 기존 기록은 확인 후 계정에 가져옵니다. 코드·SQL 정답은 실제 실행으로 검증합니다.",
     tags: ["정보처리기사 / 실기", "C / Java / Python / SQL", "답안 / 복습"], difficulty: "기초~응용", entry: "intro", duration: "15~150분"
   },
   {
@@ -35,7 +35,7 @@ const catalog = [
     tags: ["드로잉 / 레이어", "PNG / SVG", "정밀 편집"], difficulty: "입문~심화", entry: "intro", duration: "10~60분"
   },
   {
-    id: "music-room", number: "18", name: "MUSIC ROOM", subtitle: "작곡실", category: "creative", categoryLabel: "음악 편집 도구",
+    id: "music-room", formerIds: ["score-lab"], number: "18", name: "MUSIC ROOM", subtitle: "작곡실", category: "creative", categoryLabel: "음악 편집 도구",
     description: "현악·관악·타악기를 편곡하고 음악과 악보로 저장합니다.",
     purpose: "오케스트라 예제나 MIDI 파일을 가져와 악기와 음표를 바꿔 보세요. 가져올 트랙을 선택하고 원래 템포·박자 변화를 유지해 다시 저장합니다.",
     features: ["최대 16트랙 · 30개 음색 · 실제 오케스트라 녹음 180개", "MIDI 가져오기·트랙 선택 · 템포·박자 변화 보존 · 코드·세기 편집", "960 PPQ · 48kHz 24bit WAV · MIDI·MusicXML·SVG·PDF"],
@@ -51,9 +51,9 @@ const catalog = [
     tags: ["WebGL / 조각", "GLB / STL", "고밀도 메시"], difficulty: "입문~심화", entry: "intro", duration: "10~60분"
   },
   {
-    id: "element-atlas", number: "16", name: "ELEMENT ATLAS", subtitle: "화학 실험실", category: "learning", categoryLabel: "화학 학습",
+    id: "element-atlas", number: "16", name: "ELEMENT ATLAS", subtitle: "화학 실험실", appTitle: "원소 도감", category: "learning", categoryLabel: "화학 학습",
     description: "전자 상태부터 결합과 물성까지, 원소를 이해하는 규칙을 배웁니다.",
-    purpose: "10개 기본 개념에서 출발해 전자배치·주기율표·실제 표본·문제를 연결하세요.",
+    purpose: "10개 학습 단원에서 전자배치를 익히고, 원소 도감에서 기호나 원자번호로 표본과 물성을 찾아 비교하세요.",
     features: ["10개 학습 규칙·추론 도전 · 1–30 전자배치 · 수소 1s 확률", "118원소 · 97종 사진 100장 · 표본·관측 구분 · 결정 89종", "4단계 난이도·10유형 무작위 문제·해설·오답 복습"],
     build: "출처가 있는 데이터와 사진을 사용하고 알려지지 않은 값은 비워 둡니다.",
     tags: ["주기율표", "원소 / 결정", "문제 / 복습"], difficulty: "입문~심화", entry: "intro", duration: "5~30분"
@@ -159,6 +159,7 @@ const catalog = [
     "number": "02",
     "name": "PACKET JOURNEY",
     "subtitle": "웹 요청 탐정",
+    "appTitle": "연결을 복구하라",
     "category": "experiment",
     "categoryLabel": "웹 구조 실험",
     "description": "캐시·DNS·인증서·전송 문제를 해결하는 네트워크 실험.",
@@ -183,6 +184,7 @@ const catalog = [
     "number": "03",
     "name": "THINK FORGE",
     "subtitle": "수학·컴퓨터과학 문제은행",
+    "appTitle": "수학·컴퓨터과학 트레이닝",
     "category": "learning",
     "categoryLabel": "학습 도구",
     "description": "수학·컴퓨터과학 문제를 풀고 오답을 복습합니다.",
@@ -279,6 +281,7 @@ const catalog = [
     "number": "07",
     "name": "PIXEL KITCHEN",
     "subtitle": "픽셀 복원 실험실",
+    "appTitle": "이미지 가공실",
     "category": "experiment",
     "categoryLabel": "이미지 실험",
     "description": "목표 이미지의 필터와 처리 순서를 재현합니다.",
@@ -375,6 +378,7 @@ const catalog = [
     "number": "11",
     "name": "ROUTE RACE",
     "subtitle": "길찾기 알고리즘 경주",
+    "appTitle": "길찾기 전략 실험실",
     "category": "learning",
     "categoryLabel": "알고리즘 학습",
     "description": "지도를 편집하고 네 길찾기 알고리즘을 비교합니다.",
@@ -425,6 +429,7 @@ export const projects = Object.freeze(catalog.map(project => Object.freeze({
   image: `assets/previews/${project.id}.jpg`,
   url: `${siteOrigin}/${project.id}/`,
   source: `${codeOrigin}/${project.id}`,
+  formerIds: Object.freeze(project.formerIds ?? []),
   features: Object.freeze(project.features),
   tags: Object.freeze(project.tags),
 })));
@@ -439,6 +444,14 @@ export function countProjects(entries = projects) {
   return Object.freeze(counts);
 }
 
+const searchText = new Map(projects.map(project => {
+  const ids = [project.id, ...project.formerIds].map(id => `#${id}`);
+  const names = [...ids, project.name, project.subtitle, project.categoryLabel, project.appTitle].filter(Boolean);
+  const joinedNames = names.map(name => name.replace(/[\s·-]+/g, ""));
+  const fields = [...names, ...joinedNames, project.description, project.purpose, ...project.features, ...project.tags];
+  return [project.id, fields.join(" ").normalize("NFC").toLocaleLowerCase("ko")];
+}));
+
 export function selectProjects(category = "all", query = "", difficulty = "all") {
   if (!categories.some(item => item.id === category)) throw new RangeError("Unknown project category");
   if (typeof query !== "string" || query.length > 120) throw new TypeError("Invalid catalog query");
@@ -447,7 +460,7 @@ export function selectProjects(category = "all", query = "", difficulty = "all")
   return projects.filter(project => {
     if (category !== "all" && project.category !== category) return false;
     if (difficulty !== "all" && project.entry !== difficulty) return false;
-    const haystack = [project.name, project.subtitle, project.description, project.purpose, ...project.features, ...project.tags].join(" ").normalize("NFC").toLocaleLowerCase("ko");
+    const haystack = searchText.get(project.id);
     return terms.every(term => haystack.includes(term));
   });
 }
@@ -459,6 +472,5 @@ export function pickProject(entries, entropy, previousId = null) {
 }
 
 export function getProject(id) {
-  if (id === "score-lab") id = "music-room";
-  return projects.find(project => project.id === id) ?? null;
+  return projects.find(project => project.id === id || project.formerIds.includes(id)) ?? null;
 }

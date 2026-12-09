@@ -26,6 +26,21 @@ test("Internet Security guided learning is searchable with real source and previ
   assert.equal(jpeg[0], 0xff); assert.equal(jpeg[1], 0xd8); assert(jpeg.length > 10000);
 });
 
+test("project names can be typed together, as a repository id or with a former name", () => {
+  for (const [query, id] of [
+    ["그림공방", "draw-desk"], ["DRAW-DESK", "draw-desk"],
+    ["정보처리기사실기", "engineer-practice"], ["빛의미궁", "light-route"],
+    ["#music-room", "music-room"], ["SCORE LAB MIDI", "music-room"],
+    ["원소도감", "element-atlas"], ["길찾기전략실험실", "route-race"],
+    ["연결을복구하라", "packet-journey"], ["이미지가공실", "pixel-kitchen"],
+    ["수학컴퓨터과학트레이닝", "think-forge"],
+  ]) {
+    assert.deepEqual(selectProjects("all", query).map(project => project.id), [id], query);
+  }
+  assert.deepEqual(selectProjects("game", "그림공방"), []);
+  assert.deepEqual(selectProjects("creative", "없는이름"), []);
+});
+
 test("catalog projects have unique ids and complete introductions", () => {
   assert(projects.length > 0);
   assert.equal(new Set(projects.map(project => project.id)).size, projects.length);

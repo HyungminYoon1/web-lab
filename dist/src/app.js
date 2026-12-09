@@ -5,6 +5,7 @@ const grid = document.querySelector("#project-grid");
 const dialog = document.querySelector("#project-dialog");
 const filters = document.querySelector(".filters");
 let lastPreview = null;
+let returningToList = false;
 let selectedCategory = "all";
 let lastPick = null;
 const search = document.querySelector("#catalog-search");
@@ -39,6 +40,11 @@ function externalLink(label, url, className) {
 }
 
 function openPreview(project, opener) {
+  history.pushState({ galleryPreview: project.id, fromChoose: opener === choose }, "", `#${project.id}`);
+  showPreview(project, opener);
+}
+
+function showPreview(project, opener) {
   lastPreview = opener ?? null;
   document.querySelector("#dialog-category").textContent = `${project.number} / ${project.categoryLabel}`;
   document.querySelector("#dialog-title").textContent = project.name;
@@ -53,7 +59,6 @@ function openPreview(project, opener) {
   document.querySelector("#dialog-source").href = project.source;
   document.querySelector("#dialog-features").replaceChildren(...project.features.map(text => element("li", "", text)));
   document.querySelector("#dialog-tags").replaceChildren(...project.tags.map(text => element("span", "", text)));
-  history.replaceState(null, "", `#${project.id}`);
   if (!dialog.open) dialog.showModal();
 }
 
@@ -103,7 +108,10 @@ filters.addEventListener("click", event => {
 search.addEventListener("input", () => render(selectedCategory));
 difficulty.addEventListener("change", () => render(selectedCategory));
 search.addEventListener("keydown", event => {
-  if (event.key === "Escape") { search.value = ""; render(selectedCategory); }
+  if (event.key === "Escape" && !event.isComposing && event.keyCode !== 229) {
+    search.value = "";
+    render(selectedCategory);
+  }
 });
 document.querySelector("#clear-search").addEventListener("click", () => {
   search.value = ""; difficulty.value = "all"; render("all"); search.focus();
@@ -116,16 +124,34 @@ choose.addEventListener("click", () => {
   lastPick = project.id;
   openPreview(project, choose);
 });
-document.querySelector("#dialog-close").addEventListener("click", () => dialog.close());
+function hidePreview() {
+  if (!dialog.open) return;
+  dialog.close();
+  if (lastPreview?.isConnected) lastPreview.focus();
+  lastPreview = null;
+}
+
+function dismissPreview() {
+  if (returningToList) return;
+  const project = getProject(location.hash.slice(1));
+  if (project && history.state?.galleryPreview === project.id && history.length > 1) {
+    returningToList = true;
+    history.back();
+    return;
+  }
+  if (project) history.replaceState(history.state, "", location.pathname + location.search);
+  hidePreview();
+}
+
+document.querySelector("#dialog-close").addEventListener("click", dismissPreview);
+dialog.addEventListener("cancel", event => {
+  event.preventDefault();
+  dismissPreview();
+});
 dialog.addEventListener("click", event => {
   if (event.target !== dialog) return;
   const box = dialog.getBoundingClientRect();
-  if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
-});
-dialog.addEventListener("close", () => {
-  if (getProject(location.hash.slice(1))) history.replaceState(null, "", `${location.pathname}${location.search}`);
-  if (lastPreview?.isConnected) lastPreview.focus();
-  lastPreview = null;
+  if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dismissPreview();
 });
 
 const counts = countProjects();
@@ -140,13 +166,16 @@ filters.hidden = false;
 document.querySelector("#discovery").hidden = false;
 
 function syncPreviewWithHash() {
+  returningToList = false;
   const project = getProject(location.hash.slice(1));
   if (!project) {
-    if (dialog.open) dialog.close();
+    hidePreview();
     return;
   }
   if (!grid.querySelector(`[data-project="${project.id}"]`)) { search.value = ""; difficulty.value = "all"; render("all"); }
-  openPreview(project, grid.querySelector(`[data-project="${project.id}"] .project-preview`));
+  if (location.hash !== `#${project.id}`) history.replaceState(history.state, "", `#${project.id}`);
+  const opener = history.state?.fromChoose ? choose : grid.querySelector(`[data-project="${project.id}"] .project-preview`);
+  showPreview(project, opener);
 }
 
 window.addEventListener("hashchange", syncPreviewWithHash);

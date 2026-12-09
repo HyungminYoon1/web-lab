@@ -18,7 +18,28 @@ export async function verifyGalleryEdges(page,base,{capture}={}){
   check('combined filters do not show another category',await page.locator('.project-card').evaluateAll(xs=>xs.every(x=>['draw-desk','music-room','clay-room'].includes(x.dataset.project))));
   await page.locator('#catalog-search').fill('zz-no-match');await page.locator('#catalog-search').press('Escape');
   check('Escape clears query only',await page.locator('#catalog-search').inputValue()===''&&await page.locator('#difficulty-filter').inputValue()==='advanced');
+  await page.goto(base + '/web-lab/#projects');
+  const search = page.locator('#catalog-search');
+  await page.locator('#difficulty-filter').selectOption('all');
+  await search.fill('MIDI');
+  const preview = page.locator('[data-project="music-room"] .project-preview');
+  await preview.click();
+  await page.goBack();
+  await page.waitForURL(base + '/web-lab/#projects');
+  await page.locator('#project-dialog').waitFor({state: 'hidden'});
+  check('back restores the filtered gallery and its opener',
+    await search.inputValue() === 'MIDI' && await page.locator('[data-filter="creative"]').getAttribute('aria-pressed') === 'true' &&
+    await preview.evaluate(el => el === document.activeElement));
+  await page.goForward();
+  await page.locator('#project-dialog').waitFor({state: 'visible'});
+  check('forward reopens the same project', await page.locator('#dialog-title').innerText() === 'MUSIC ROOM');
+  await page.locator('#dialog-close').click();
+  await page.waitForURL(base + '/web-lab/#projects');
+  await search.fill('그림');
+  await search.dispatchEvent('keydown', {key: 'Escape', isComposing: true});
+  check('IME Escape preserves the current search', await search.inputValue() === '그림');
   await page.goto(base+'/web-lab/#sense-lab');
+  await page.locator('#project-dialog').waitFor({state:'visible'});
   check('deep link opens expected preview',await page.locator('#project-dialog').isVisible()&&await page.locator('#dialog-title').textContent()==='SENSE LAB');
   check('actual SENSE preview image decodes',await page.locator('#dialog-image').evaluate(async image=>{await image.decode();return image.naturalWidth>0;}));
   const peer=await page.context().newPage();await peer.goto(base+'/web-lab/');
@@ -38,6 +59,7 @@ export async function verifyGalleryEdges(page,base,{capture}={}){
   for(const hash of ['#unknown','#%00','#about']){await page.goto(base+'/web-lab/'+hash);check('non-project fragment closes preview '+hash,!(await page.locator('#project-dialog').isVisible()));}
   await page.goto(base+'/web-lab/');await page.locator('#choose-project').click();const first=await page.locator('#dialog-title').textContent();await page.locator('#dialog-close').click();await page.locator('#choose-project').click();
   check('random recommendation avoids immediate repeat',await page.locator('#dialog-title').textContent()!==first);await page.keyboard.press('Escape');
+  await page.waitForFunction(()=>!document.querySelector('#project-dialog').open && location.hash==='');
   check('random preview returns focus to its own opener',await page.locator('#choose-project').evaluate(el=>el===document.activeElement));
   for(const width of [1440,390,320]){
     await page.setViewportSize({width,height:width===1440?1000:844});await page.goto(base+'/web-lab/#clay-room');
