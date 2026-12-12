@@ -172,10 +172,14 @@ function syncPreviewWithHash() {
     hidePreview();
     return;
   }
-  if (!grid.querySelector(`[data-project="${project.id}"]`)) { search.value = ""; difficulty.value = "all"; render("all"); }
+  // Forward can reopen a preview after the visitor has narrowed the list.
+  const fromHistory = history.state?.galleryPreview === project.id;
+  if (!fromHistory && !grid.querySelector(`[data-project="${project.id}"]`)) {
+    search.value = ""; difficulty.value = "all"; render("all");
+  }
   if (location.hash !== `#${project.id}`) history.replaceState(history.state, "", `#${project.id}`);
   const opener = history.state?.fromChoose ? choose : grid.querySelector(`[data-project="${project.id}"] .project-preview`);
-  showPreview(project, opener);
+  showPreview(project, opener && !opener.disabled ? opener : search);
 }
 
 window.addEventListener("hashchange", syncPreviewWithHash);
