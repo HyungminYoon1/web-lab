@@ -1,5 +1,6 @@
 // Run from web-lab with the sibling app checkouts and a local Playwright install.
-// node tools/verify-app-flows.mjs [--live] [--desktop] [--firefox|--webkit] [--links-only|--flows-only]
+// node tools/verify-app-flows.mjs [--live] [--desktop] [--firefox|--webkit] [--links-only|--flows-only|--state-only]
+import { verifyState } from "./state-flows.mjs";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { resolve, sep } from "node:path";
@@ -41,11 +42,11 @@ async function run(label, app, exercise, size = width) {
   });
   try {
     await context.route("**/*", routeAsset);
-    const page = await context.newPage();
     const errors = [];
-    page.on("pageerror", err => errors.push(err.message));
-    page.setDefaultTimeout(6500);
-    page.setDefaultNavigationTimeout(25000);
+    context.on("page", tab => tab.on("pageerror", err => errors.push(err.message)));
+    context.setDefaultTimeout(6500);
+    context.setDefaultNavigationTimeout(25000);
+    const page = await context.newPage();
     const response = await page.goto(origin + "/" + app);
     assert.equal(response.status(), 200);
     await page.evaluate(() => document.fonts.ready.then(() => true));
@@ -336,7 +337,8 @@ async function links(page) {
 }
 
 try {
-  if (!has("links-only")) {
+  if (!has("links-only")) await verifyState(run);
+  if (!has("links-only") && !has("state-only")) {
     await run("1 draft", "engineer-practice/", practice);
     if (engine === "chromium" && width < 700) {
       await run("2 note", "music-room/", music);
@@ -350,7 +352,7 @@ try {
     await run("9 review", "internet-security-study/#final-review", review);
     await run("10 undo", "route-race/", undo);
   }
-  if (!has("flows-only")) {
+  if (!has("flows-only") && !has("state-only")) {
     for (let i = 0; i < projects.length; i += 3) {
       await Promise.all(projects.slice(i, i + 3).map(({ id }) => run("8 " + id, id + "/", links, width)));
     }

@@ -444,12 +444,21 @@ export function countProjects(entries = projects) {
   return Object.freeze(counts);
 }
 
+const aliases = new Map([
+  ["draw-desk", ["그림판", "그리기"]],
+  ["clay-room", ["조형"]],
+]);
 const searchText = new Map(projects.map(project => {
   const ids = [project.id, ...project.formerIds].map(id => `#${id}`);
   const names = [...ids, project.name, project.subtitle, project.categoryLabel, project.appTitle].filter(Boolean);
   const joinedNames = names.map(name => name.replace(/[\s·-]+/g, ""));
-  const fields = [...names, ...joinedNames, project.description, project.purpose, ...project.features, ...project.tags];
-  return [project.id, fields.join(" ").normalize("NFC").toLocaleLowerCase("ko")];
+  const category = categories.find(item => item.id === project.category);
+  const fields = [...names, ...joinedNames, category.label, ...(aliases.get(project.id) ?? []),
+    project.description, project.purpose, ...project.features, ...project.tags];
+  return [project.id, {
+    title: project.name.normalize("NFC").toLocaleLowerCase("ko").replace(/[\s·-]+/g, ""),
+    text: fields.join(" ").normalize("NFC").toLocaleLowerCase("ko"),
+  }];
 }));
 
 export function selectProjects(category = "all", query = "", difficulty = "all") {
@@ -457,12 +466,23 @@ export function selectProjects(category = "all", query = "", difficulty = "all")
   if (typeof query !== "string" || query.length > 120) throw new TypeError("Invalid catalog query");
   if (!["all", "intro", "advanced"].includes(difficulty)) throw new RangeError("Invalid difficulty filter");
   const terms = query.normalize("NFC").trim().toLocaleLowerCase("ko").split(/\s+/).filter(Boolean);
-  return projects.filter(project => {
-    if (category !== "all" && project.category !== category) return false;
-    if (difficulty !== "all" && project.entry !== difficulty) return false;
-    const haystack = searchText.get(project.id);
-    return terms.every(term => haystack.includes(term));
-  });
+  const group = terms.length === 1 && categories.find(item => item.label === terms[0]);
+  const titleQuery = terms.join("").replace(/[·-]+/g, "");
+  const titles = [], others = [];
+  for (const project of projects) {
+    if (category !== "all" && project.category !== category) continue;
+    if (difficulty !== "all" && project.entry !== difficulty) continue;
+    if (group) {
+      if (group.id === "all" || group.id === project.category) others.push(project);
+      continue;
+    }
+    const { title, text } = searchText.get(project.id);
+    if (terms.every(term => text.includes(term))) {
+      if (titleQuery && title.includes(titleQuery)) titles.push(project);
+      else others.push(project);
+    }
+  }
+  return [...titles, ...others];
 }
 
 export function pickProject(entries, entropy, previousId = null) {

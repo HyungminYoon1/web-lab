@@ -179,3 +179,18 @@ test("about anchor provides a labelled introduction and browsing instructions wi
   assert.match(about, /앱이 새 탭에서 열립니다/);
   assert.doesNotMatch(about, /\bhidden\b|<script\b/);
 });
+
+test("category words match the buttons and preserve selected filters", () => {
+  for (const { id, label } of categories) {
+    assert.deepEqual(selectProjects("all", label), selectProjects(id));
+    assert.deepEqual(selectProjects(id, label, "intro"), selectProjects(id, "", "intro"));
+  }
+  assert.deepEqual(selectProjects("creative", "게임"), []);
+  assert.equal(selectProjects("all", "창작 조형")[0]?.id, "clay-room");
+});
+
+test("titles outrank secondary mentions while aliases stay searchable", () => {
+  assert.deepEqual(selectProjects("all", "정보처리기사").map(p => p.id), ["engineer-practice", "internet-security-study"]);
+  for (const alias of ["그림판", "그리기"]) assert.equal(selectProjects("all", alias)[0]?.id, "draw-desk");
+  assert.deepEqual(selectProjects("game", "조형"), []);
+});
