@@ -445,6 +445,7 @@ export function countProjects(entries = projects) {
 }
 
 const aliases = new Map([
+  ["engineer-practice", ["파이썬", "자바"]],
   ["draw-desk", ["그림판", "그리기"]],
   ["clay-room", ["조형"]],
 ]);
@@ -467,11 +468,16 @@ export function selectProjects(category = "all", query = "", difficulty = "all")
   if (!["all", "intro", "advanced"].includes(difficulty)) throw new RangeError("Invalid difficulty filter");
   const terms = query.normalize("NFC").trim().toLocaleLowerCase("ko").split(/\s+/).filter(Boolean);
   const group = terms.length === 1 && categories.find(item => item.label === terms[0]);
+  const entry = terms.length === 1 && (terms[0] === "입문" ? "intro" : terms[0] === "심화" ? "advanced" : null);
   const titleQuery = terms.join("").replace(/[·-]+/g, "");
   const titles = [], others = [];
   for (const project of projects) {
     if (category !== "all" && project.category !== category) continue;
     if (difficulty !== "all" && project.entry !== difficulty) continue;
+    if (entry) {
+      if (project.entry === entry) others.push(project);
+      continue;
+    }
     if (group) {
       if (group.id === "all" || group.id === project.category) others.push(project);
       continue;

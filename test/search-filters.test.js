@@ -1,0 +1,22 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {selectProjects} from "../dist/src/projects.js";
+
+test("Korean names match language tags and work with other words", () => {
+  for (const [ko, en] of [["파이썬","Python"],["자바","Java"]]) {
+    assert.deepEqual(selectProjects("all",ko),selectProjects("all",en));
+    assert.equal(selectProjects("learning",ko+" 실기")[0]?.id,"engineer-practice");
+    assert.equal(selectProjects("game",ko).length,0);
+  }
+});
+
+test("standalone difficulty queries intersect with the current filters", () => {
+  for(const [term,level] of [["입문","intro"],["심화","advanced"]]){
+    for(const group of ["all","game","experiment","creative","learning"]){
+      assert.deepEqual(selectProjects(group,term),selectProjects(group,"",level));
+      assert.deepEqual(selectProjects(group,term,level),selectProjects(group,"",level));
+    }
+    assert.deepEqual(selectProjects("all",term, level==="intro"?"advanced":"intro"),[]);
+  }
+  assert.ok(selectProjects("all","대학원 입문").some(p=>p.id==="data-mirage"));
+});

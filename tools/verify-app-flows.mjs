@@ -1,5 +1,6 @@
 // Run from web-lab with the sibling app checkouts and a local Playwright install.
-// node tools/verify-app-flows.mjs [--live] [--desktop] [--firefox|--webkit] [--links-only|--flows-only|--state-only]
+// node tools/verify-app-flows.mjs [--live] [--desktop] [--firefox|--webkit] [--links-only|--flows-only|--state-only|--recovery-only]
+import { verifyRecovery } from "./recovery-flows.mjs";
 import { verifyState } from "./state-flows.mjs";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -337,8 +338,9 @@ async function links(page) {
 }
 
 try {
-  if (!has("links-only")) await verifyState(run);
-  if (!has("links-only") && !has("state-only")) {
+  if (!has("links-only") && !has("state-only")) await verifyRecovery(run);
+  if (!has("links-only") && !has("recovery-only")) await verifyState(run);
+  if (!has("links-only") && !has("state-only") && !has("recovery-only")) {
     await run("1 draft", "engineer-practice/", practice);
     if (engine === "chromium" && width < 700) {
       await run("2 note", "music-room/", music);
@@ -352,7 +354,7 @@ try {
     await run("9 review", "internet-security-study/#final-review", review);
     await run("10 undo", "route-race/", undo);
   }
-  if (!has("flows-only") && !has("state-only")) {
+  if (!has("flows-only") && !has("state-only") && !has("recovery-only")) {
     for (let i = 0; i < projects.length; i += 3) {
       await Promise.all(projects.slice(i, i + 3).map(({ id }) => run("8 " + id, id + "/", links, width)));
     }
