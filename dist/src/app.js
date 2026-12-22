@@ -15,12 +15,11 @@ let progress = readProgress();
 
 function readProgress() {
   try { return parseProgress(localStorage.getItem(PROGRESS_KEY), projects.map(project => project.id)); }
-  catch { return Object.create(null); }
+  catch { return null; }
 }
 
 function sessionText(project) {
-  const record = progress[project.id];
-  const completion = completionText(project.id, record);
+  const completion = progress ? completionText(project.id, progress[project.id]) : "";
   return `${project.difficulty} · 예상 ${project.duration}` + (completion ? ` · ${completion}` : "");
 }
 
@@ -108,7 +107,13 @@ filters.addEventListener("click", event => {
 search.addEventListener("input", () => render(selectedCategory));
 difficulty.addEventListener("change", () => render(selectedCategory));
 search.addEventListener("keydown", event => {
-  if (event.key === "Escape" && !event.isComposing && event.keyCode !== 229) {
+  if (event.isComposing || event.keyCode === 229) return;
+  if (event.key === "Enter") {
+    event.preventDefault();
+    const count = document.querySelector("#result-count");
+    count.focus({ preventScroll: true });
+    count.scrollIntoView({ block: "start", behavior: "instant" });
+  } else if (event.key === "Escape") {
     search.value = "";
     render(selectedCategory);
   }

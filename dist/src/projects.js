@@ -445,7 +445,7 @@ export function countProjects(entries = projects) {
 }
 
 const aliases = new Map([
-  ["engineer-practice", ["파이썬", "자바"]],
+  ["engineer-practice", ["정처기", "파이썬", "자바"]],
   ["draw-desk", ["그림판", "그리기"]],
   ["clay-room", ["조형"]],
 ]);
@@ -467,23 +467,29 @@ export function selectProjects(category = "all", query = "", difficulty = "all")
   if (typeof query !== "string" || query.length > 120) throw new TypeError("Invalid catalog query");
   if (!["all", "intro", "advanced"].includes(difficulty)) throw new RangeError("Invalid difficulty filter");
   const terms = query.normalize("NFC").trim().toLocaleLowerCase("ko").split(/\s+/).filter(Boolean);
-  const group = terms.length === 1 && categories.find(item => item.label === terms[0]);
-  const entry = terms.length === 1 && (terms[0] === "입문" ? "intro" : terms[0] === "심화" ? "advanced" : null);
-  const titleQuery = terms.join("").replace(/[·-]+/g, "");
+  const groups = new Set(), levels = new Set();
+  const keywords = terms.filter(term => {
+    const group = categories.find(item => item.label === term);
+    if (group) {
+      if (group.id !== "all") groups.add(group.id);
+      return false;
+    }
+    if (term === "입문" || term === "심화") {
+      levels.add(term === "입문" ? "intro" : "advanced");
+      return false;
+    }
+    return true;
+  });
+  if (groups.size > 1 || levels.size > 1) return [];
+  const titleQuery = keywords.join("").replace(/[·-]+/g, "");
   const titles = [], others = [];
   for (const project of projects) {
     if (category !== "all" && project.category !== category) continue;
     if (difficulty !== "all" && project.entry !== difficulty) continue;
-    if (entry) {
-      if (project.entry === entry) others.push(project);
-      continue;
-    }
-    if (group) {
-      if (group.id === "all" || group.id === project.category) others.push(project);
-      continue;
-    }
+    if (levels.size && !levels.has(project.entry)) continue;
+    if (groups.size && !groups.has(project.category)) continue;
     const { title, text } = searchText.get(project.id);
-    if (terms.every(term => text.includes(term))) {
+    if (keywords.every(term => text.includes(term))) {
       if (titleQuery && title.includes(titleQuery)) titles.push(project);
       else others.push(project);
     }
