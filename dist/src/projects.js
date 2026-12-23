@@ -474,8 +474,8 @@ export function selectProjects(category = "all", query = "", difficulty = "all")
       if (group.id !== "all") groups.add(group.id);
       return false;
     }
-    if (term === "입문" || term === "심화") {
-      levels.add(term === "입문" ? "intro" : "advanced");
+    if (["입문", "입문부터", "심화", "심화부터"].includes(term)) {
+      levels.add(term.startsWith("입문") ? "intro" : "advanced");
       return false;
     }
     return true;

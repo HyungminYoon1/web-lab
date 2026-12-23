@@ -59,6 +59,8 @@ function showPreview(project, opener) {
   document.querySelector("#dialog-features").replaceChildren(...project.features.map(text => element("li", "", text)));
   document.querySelector("#dialog-tags").replaceChildren(...project.tags.map(text => element("span", "", text)));
   if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
+  document.querySelector("#dialog-close").focus({ preventScroll: true });
 }
 
 function render(category) {
