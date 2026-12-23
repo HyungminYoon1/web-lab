@@ -271,3 +271,7 @@
 - Rationale: keep the documented static gallery boundary and independent app repositories. Shared identity does not imply shared learning/reset data.
 - Affected: dist/index.html, projects.js, two preview JPGs, README/architecture and focused browser verification.
 - Review: mobile navigation, both details/search, no gallery network calls, remaining 19 entries/previews unchanged. Keep LOCAL_HANDOFF.txt locally excluded and untracked.
+
+## 2026-12-24 · 미리보기 새로고침 후 검색 결과 복귀
+
+공유 주소에 검색어를 넣거나 별도 저장소에 검색 이력을 쌓지 않는다. dist/src/app.js에서 소개창을 여는 기존 방문 기록 항목에 한해 검색어, 분류, 난이도를 담는다. 브라우저의 방문 기록 보존 정책이 적용된다. 주소를 공유해 다른 탭에서 열면 이 조건은 전달되지 않는다. 새로고침 후 닫기와 뒤로·앞으로 이동, 공유 주소 직접 진입을 함께 확인한다.

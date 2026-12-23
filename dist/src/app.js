@@ -39,7 +39,8 @@ function externalLink(label, url, className) {
 }
 
 function openPreview(project, opener) {
-  history.pushState({ galleryPreview: project.id, fromChoose: opener === choose }, "", `#${project.id}`);
+  const filtersAtOpen = {category:selectedCategory, query:search.value, difficulty:difficulty.value};
+  history.pushState({ galleryPreview:project.id, fromChoose:opener===choose, filtersAtOpen }, "", `#${project.id}`);
   showPreview(project, opener);
 }
 
@@ -168,7 +169,17 @@ stamp.setAttribute("aria-label", `총 ${counts.all}개 프로젝트`);
 stamp.hidden = false;
 for (const button of filters.querySelectorAll("button")) button.querySelector("span").textContent = String(counts[button.dataset.filter]);
 
-render("all");
+// Restore only this preview on reload. A shared fragment has no private search state.
+const initial = history.state?.galleryPreview === location.hash.slice(1) ? history.state.filtersAtOpen : null;
+if (initial && Object.hasOwn(counts,initial.category) &&
+    typeof initial.query === "string" && initial.query.length <= search.maxLength &&
+    [...difficulty.options].some(option => option.value === initial.difficulty)) {
+  search.value = initial.query;
+  difficulty.value = initial.difficulty;
+  render(initial.category);
+} else {
+  render("all");
+}
 filters.hidden = false;
 document.querySelector("#discovery").hidden = false;
 

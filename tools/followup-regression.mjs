@@ -32,4 +32,32 @@ export const checks = {
       assert.deepEqual(await results(), expected);
     }
   },
+  async F08(page) {
+    const field=page.locator("#catalog-search"), level=page.locator("#difficulty-filter");
+    const game=page.locator("[data-filter=game]"), cards=page.locator(".project-preview");
+    await game.click();
+    await level.selectOption("intro");
+    await field.fill("입문");
+    const match=await cards.first().getAttribute("aria-label");
+    assert.equal(await cards.count(),4);
+    await cards.first().click();
+    const url = page.url();
+    assert.ok(!decodeURI(url).includes("입문"));
+    await page.reload();
+    await page.locator("#dialog-close").click();
+    await page.locator("#project-dialog").waitFor({state:"hidden"});
+    assert.equal(await field.inputValue(), "입문");
+    assert.equal(await level.inputValue(), "intro");
+    assert.equal(await game.getAttribute("aria-pressed"), "true");
+    assert.equal(await cards.count(),4);
+    assert.equal(await page.locator(":focus").getAttribute("aria-label"),match);
+    await page.goForward();
+    await page.locator("#dialog-close").press("Escape");
+    await page.locator("#project-dialog").waitFor({state:"hidden"});
+    assert.equal(await cards.count(),4);
+    const direct=await page.context().newPage();
+    await direct.goto(url);
+    await direct.locator("#dialog-close").click();
+    assert.equal(await direct.locator(".project-preview").count(),21);
+  },
 };
