@@ -18,4 +18,30 @@ export const checks = {
     await page.click("[data-filter=creative]");
     assert.equal((await numbers()).length, 0);
   },
+  async I14(page) {
+    const field = page.locator("#catalog-search");
+    await field.fill("정처기");
+    await page.click(".project-preview");
+    const address = page.url();
+    await page.goBack();
+    await page.locator("dialog[open]").waitFor({state:"hidden"});
+    await field.fill("클레이");
+    for (const reload of [false,true]) {
+      await page.goForward();
+      await page.locator("dialog[open]").waitFor();
+      if (reload) await page.reload();
+      await page.locator("dialog[open]").waitFor();
+      assert.equal(page.url(), address);
+      await page.keyboard.press("Escape");
+      await page.locator("dialog[open]").waitFor({state:"hidden"});
+      assert.equal(await field.inputValue(), "클레이");
+      assert(await field.evaluate(el => document.activeElement === el));
+    }
+    const shared = await page.context().newPage();
+    try {
+      await shared.goto(address);
+      await shared.locator("dialog[open]").waitFor();
+      assert.equal(await shared.inputValue("#catalog-search"), "");
+    } finally { await shared.close(); }
+  },
 };

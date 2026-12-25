@@ -38,9 +38,11 @@ function externalLink(label, url, className) {
   return link;
 }
 
+function currentFilters() {
+  return {category:selectedCategory, query:search.value, difficulty:difficulty.value};
+}
 function openPreview(project, opener) {
-  const filtersAtOpen = {category:selectedCategory, query:search.value, difficulty:difficulty.value};
-  history.pushState({ galleryPreview:project.id, fromChoose:opener===choose, filtersAtOpen }, "", `#${project.id}`);
+  history.pushState({ galleryPreview:project.id, fromChoose:opener===choose, filtersAtOpen:currentFilters() }, "", `#${project.id}`);
   showPreview(project, opener);
 }
 
@@ -192,6 +194,10 @@ function syncPreviewWithHash() {
   }
   // Forward can reopen a preview after the visitor has narrowed the list.
   const fromHistory = history.state?.galleryPreview === project.id;
+  if (fromHistory) {
+    // Keep the latest return filters on this entry only, even if it is reloaded.
+    history.replaceState({ ...history.state, filtersAtOpen:currentFilters() }, "");
+  }
   if (!fromHistory && !grid.querySelector(`[data-project="${project.id}"]`)) {
     search.value = ""; difficulty.value = "all"; render("all");
   }
