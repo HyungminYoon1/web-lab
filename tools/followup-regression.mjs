@@ -60,4 +60,14 @@ export const checks = {
     await direct.locator("#dialog-close").click();
     assert.equal(await direct.locator(".project-preview").count(),21);
   },
+  async G11(page) {
+    const search = page.locator("#catalog-search");
+    for (const [term,slug] of [["진도","engineer-practice"],["진도","internet-security-study"],
+        ["자격증","engineer-practice"],["클레이","clay-room"],["찰흙","clay-room"]]) {
+      await search.fill(term);
+      assert.equal(await page.locator('[data-project="'+slug+'"]').count(),1,term);
+    }
+    await page.locator('[data-filter="learning"]').click();
+    assert.equal(await page.locator("[data-project]").count(),0);
+  },
 };

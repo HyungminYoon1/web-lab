@@ -20,3 +20,14 @@ test("standalone difficulty queries intersect with the current filters", () => {
   }
   assert.ok(selectProjects("all","대학원 입문").some(p=>p.id==="data-mirage"));
 });
+
+test("progress, certificate and clay aliases respect category and difficulty",()=>{
+  const ids=(q,g="all",d="all")=>selectProjects(g,q,d).map(p=>p.id).sort();
+  assert.deepEqual(ids("진도","learning"),["engineer-practice","internet-security-study"]);
+  assert.deepEqual(ids("자격증 실기"),["engineer-practice"]);
+  assert.deepEqual(ids("자격증","all","advanced"),[]);
+  for(const term of ["클레이","찰흙"]){
+    assert.deepEqual(ids(term),["clay-room"]);
+    assert.deepEqual(ids(term,"learning"),[]);
+  }
+});

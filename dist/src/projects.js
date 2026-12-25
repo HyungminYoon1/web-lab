@@ -445,9 +445,9 @@ export function countProjects(entries = projects) {
 }
 
 const aliases = new Map([
-  ["engineer-practice", ["정처기", "파이썬", "자바"]],
+  ["engineer-practice", ["정처기", "파이썬", "자바", "진도", "자격증"]],
   ["draw-desk", ["그림판", "그리기"]],
-  ["clay-room", ["조형"]],
+  ["clay-room", ["조형", "클레이", "찰흙"]],
 ]);
 const searchText = new Map(projects.map(project => {
   const ids = [project.id, ...project.formerIds].map(id => `#${id}`);
