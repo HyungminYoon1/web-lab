@@ -482,19 +482,24 @@ export function selectProjects(category = "all", query = "", difficulty = "all")
   });
   if (groups.size > 1 || levels.size > 1) return [];
   const titleQuery = keywords.join("").replace(/[·-]+/g, "");
-  const titles = [], others = [];
+  const numbered = [], titles = [], others = [];
   for (const project of projects) {
     if (category !== "all" && project.category !== category) continue;
     if (difficulty !== "all" && project.entry !== difficulty) continue;
     if (levels.size && !levels.has(project.entry)) continue;
     if (groups.size && !groups.has(project.category)) continue;
     const { title, text } = searchText.get(project.id);
-    if (keywords.every(term => text.includes(term))) {
+    const matchesNumber = term => term === project.number || term === "#" + project.number;
+    if (keywords.every(term => /^#\d{2}$/.test(term) ? matchesNumber(term) : matchesNumber(term) || text.includes(term))) {
+      if (keywords.some(matchesNumber)) {
+        numbered.push(project);
+        continue;
+      }
       if (titleQuery && title.includes(titleQuery)) titles.push(project);
       else others.push(project);
     }
   }
-  return [...titles, ...others];
+  return [...numbered, ...titles, ...others];
 }
 
 export function pickProject(entries, entropy, previousId = null) {

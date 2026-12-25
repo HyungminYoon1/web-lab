@@ -31,3 +31,19 @@ test("progress, certificate and clay aliases respect category and difficulty",()
     assert.deepEqual(ids(term,"learning"),[]);
   }
 });
+
+test("card numbers prioritize exact matches and respect filters", () => {
+  const all = selectProjects();
+  for (const project of all) {
+    const exact = "#" + project.number;
+    assert.deepEqual(selectProjects("all", exact), [project]);
+    assert.equal(selectProjects("all", project.number)[0], project);
+    assert.deepEqual(selectProjects(project.category, exact, project.entry), [project]);
+    const opposite = project.entry === "advanced" ? "intro" : "advanced";
+    assert.deepEqual(selectProjects("all", exact, opposite), []);
+  }
+  assert.deepEqual(selectProjects("game", "#21"), []);
+  assert.equal(selectProjects("all", "학습 #21")[0].id, "internet-security-study");
+  assert.deepEqual(selectProjects("all", "#99"), []);
+  assert(selectProjects("all", "20").length > 1);
+});
